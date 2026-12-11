@@ -7,5 +7,6 @@
   "pilot_study_versions": [
     "2.0",
     "3.0"
-  ]
+  ],
+  "careless_median_s": 3.0
 }

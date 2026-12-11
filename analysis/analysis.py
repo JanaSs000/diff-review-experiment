@@ -80,6 +80,10 @@ def clean(df, settings):
     """Applies the cleaning rules and returns (tasks, exclusion counts, excluded participants)."""
     counts = df.groupby("participant_id").size()
     incomplete = counts[counts != 16].index.tolist()
+    # careless responding: the same answer on all 16 tasks, or a median time below careless_median_s
+    per = df.groupby("participant_id").agg(answers=("answer", "nunique"), median_s=("time_s", "median"))
+    careless = per[(per["answers"] == 1) | (per["median_s"] < settings["careless_median_s"])].index.tolist()
+    incomplete = sorted(set(incomplete) | set(careless))
     df = df[~df["participant_id"].isin(incomplete)].copy()
 
     df["too_fast"] = df["time_s"] < settings["min_time_s"]
@@ -333,7 +337,7 @@ def main():
     fig_tradeoff(pp, os.path.join(args.figures, "fig3-speed-accuracy.png"))
 
     print(f"Read {n_files} file(s): {raw['participant_id'].nunique()} participants, {len(raw)} measured tasks.")
-    print(f"Excluded {len(incomplete)} incomplete participant(s): {', '.join(incomplete) or 'none'}.")
+    print(f"Excluded {len(incomplete)} incomplete or careless participant(s): {', '.join(incomplete) or 'none'}.")
     print(f"Time cap {settings['time_cap_s']} s, minimum time {settings['min_time_s']} s.\n")
     with pd.option_context("display.width", 200, "display.max_columns", 30):
         print(outputs["table2-results.csv"].to_string(index=False))

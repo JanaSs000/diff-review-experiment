@@ -192,6 +192,7 @@ Cleaning rules, fixed before data collection:
 | Rule | Effect |
 | --- | --- |
 | Participant did not complete all 16 measured tasks | Participant excluded |
+| Careless responding: the same answer on all 16 tasks, or a median time below `careless_median_s` (3 s) | Participant excluded (rule added on 11 Dec, before the main data collection, after a pilot run answered Yes to every task in about 1.5 s) |
 | Time below `min_time_s` (1 s) | Accidental click: task removed from accuracy and time |
 | Tab hidden, or window out of focus for more than 2 s, during the task | Task removed from time, kept for accuracy |
 | Time above `time_cap_s` | Task removed from time, kept for accuracy |

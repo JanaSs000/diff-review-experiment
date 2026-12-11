@@ -73,6 +73,12 @@ function doPost(e) {
     var sheet = sheetFor_(body.pilot);
     if (sheet.getLastRow() === 0) sheet.appendRow(rows[0]);
     var header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    // a newer app version may send extra columns: add them to the header instead of dropping them
+    var extra = rows[0].filter(function (name) { return header.indexOf(name) < 0; });
+    if (extra.length) {
+      sheet.getRange(1, header.length + 1, 1, extra.length).setValues([extra]);
+      header = header.concat(extra);
+    }
     // write columns in the sheet's header order, so a changed column order never mixes up data
     var idx = header.map(function (name) { return rows[0].indexOf(name); });
     var out = rows.slice(1).map(function (r) { return idx.map(function (i) { return i < 0 ? "" : r[i]; }); });
