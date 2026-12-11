@@ -18,6 +18,7 @@ rounded up to the next 5 s.
 """
 import argparse
 import glob
+import json
 import math
 import os
 import sys
@@ -42,6 +43,9 @@ def main():
     if not files:
         sys.exit(f"No pilot CSV files found in {args.data}")
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    with open(os.path.join(ROOT, "analysis", "settings.json")) as fh:
+        version = json.load(fh)["study_version"]
+    df = df[df["study_version"].astype(str) == str(version)]  # older versions used other tasks
     df["time_s"] = df["time_ms"] / 1000.0
     df = df[df["interrupted"] == 0]
 

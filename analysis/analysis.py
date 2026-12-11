@@ -64,12 +64,13 @@ def mean_ci(values, conf=0.95):
 
 
 # ---------------------------------------------------------------- loading and cleaning
-def load(data_dir):
+def load(data_dir, study_version):
     files = sorted(glob.glob(os.path.join(data_dir, "*.csv")))
     if not files:
         sys.exit(f"No CSV files found in {data_dir}")
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
     df = df.drop_duplicates(subset=["participant_id", "phase", "overall_position"])
+    df = df[df["study_version"].astype(str) == str(study_version)]  # older versions used other tasks
     df = df[(df["pilot"] == 0) & (df["phase"] == "measured")].copy()
     df["time_s"] = df["time_ms"] / 1000.0
     return df, len(files)
@@ -312,7 +313,7 @@ def main():
     os.makedirs(args.results, exist_ok=True)
     os.makedirs(args.figures, exist_ok=True)
 
-    raw, n_files = load(args.data)
+    raw, n_files = load(args.data, settings["study_version"])
     df, excl, incomplete = clean(raw, settings)
     pp = per_participant(df)
 

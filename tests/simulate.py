@@ -61,7 +61,7 @@ def main():
             p_ok = min(0.99, skill + (0.05 if r["layout"] == "side-by-side" else 0))
             ok = rng.random() < p_ok
             ans_yes = (r["truth"] == "correct") == ok
-            r.update(study_version="1.0", participant_id=pid, pilot=int(a.pilot), track=track, group=group,
+            r.update(study_version="2.0", participant_id=pid, pilot=int(a.pilot), track=track, group=group,
                      group_source="url", seed=1, unintended_kind="", unintended_position="", diff_areas=1,
                      answer="yes" if ans_yes else "no", correct=int(ok), time_ms=f"{t * 1000:.1f}",
                      interrupted=int(rng.random() < 0.02), blur_count=0, started_at="",
