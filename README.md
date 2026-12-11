@@ -103,7 +103,7 @@ With the server, results are saved as `data/main/exp02_<id>.csv` (pilot: `data/p
 ### Session flow
 
 1. Welcome page with neutral instructions and a consent checkbox. The app refuses windows narrower than 1280 px.
-2. Background form: can the participant comfortably read simple code (this sets the track), programming experience, familiarity with diff tools, role, device.
+2. Background form: can the participant comfortably read simple code (this sets the track), programming experience, familiarity with diff tools, role, age group, gender (both optional via "Prefer not to say"), device.
 3. Explanation of both layouts with the same example.
 4. Practice tasks, alternating layouts and ending on the layout of part 1, with feedback.
 5. Part 1: 8 tasks in one layout, no feedback.
