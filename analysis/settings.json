@@ -1,0 +1,6 @@
+{
+  "_comment": "Cleaning rules. time_cap_s is a placeholder: set it from analysis/pilot.py BEFORE real data collection and do not change it afterwards.",
+  "time_cap_s": 60,
+  "min_time_s": 1.0,
+  "alpha": 0.05
+}
