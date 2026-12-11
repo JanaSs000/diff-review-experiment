@@ -24,7 +24,8 @@ for (const group of [1, 2, 3, 4]) {
         assert.strictEqual(blk.length, 8);
         assert.ok(blk.every(t => t.layout === GROUPS[group][b - 1].layout && t.scenario.set === GROUPS[group][b - 1].set));
       }
-      assert.strictEqual(practice.filter(t => t.layout === "unified").length, practiceCount / 2, "practice balanced over layouts");
+      const u = practice.filter(t => t.layout === "unified").length;
+      assert.ok(Math.abs(u - (practiceCount - u)) <= 1, "practice balanced over layouts (within 1)");
       assert.strictEqual(practice[practice.length - 1].layout, GROUPS[group][0].layout, "last practice task uses the block-1 layout");
       assert.deepStrictEqual(plan.map(t => t.overall), plan.map((_, i) => i + 1));
     });

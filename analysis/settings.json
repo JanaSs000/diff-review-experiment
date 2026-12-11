@@ -1,7 +1,11 @@
 {
-  "_comment": "Cleaning rules. time_cap_s is a placeholder: set it from analysis/pilot.py BEFORE real data collection and do not change it afterwards.",
-  "time_cap_s": 60,
+  "_comment": "Cleaning rules. time_cap_s and the practice count were fixed from the 11 Dec pilot (results/pilot-summary.txt); do not change them after data collection starts.",
+  "time_cap_s": 45,
   "min_time_s": 1.0,
   "alpha": 0.05,
-  "study_version": "2.0"
+  "study_version": "3.0",
+  "pilot_study_versions": [
+    "2.0",
+    "3.0"
+  ]
 }

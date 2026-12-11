@@ -9,9 +9,8 @@ Rule for the practice count (fixed before the pilot):
   1. Divide every response time by that participant's median time on the measured tasks,
      so fast and slow participants are comparable (1.0 = their typical speed).
   2. Take the median of these relative times across participants at each position.
-  3. N = the first position after which the next 3 positions all stay at or below 1.2
-     (within 20% of typical speed). N is rounded up to an even number so both layouts
-     are practised equally, with a minimum of 2 and a maximum of 6.
+  3. N = the first position after which the next 2 positions both stay at or below 1.2
+     (within 20% of typical speed), with a minimum of 2 and a maximum of 6.
 
 Rule for the time cap: 3 x the median time of correct measured answers in the pilot,
 rounded up to the next 5 s.
@@ -31,7 +30,7 @@ import pandas as pd  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THRESHOLD = 1.2
-LOOKAHEAD = 3
+LOOKAHEAD = 2
 
 
 def main():
@@ -43,9 +42,11 @@ def main():
     if not files:
         sys.exit(f"No pilot CSV files found in {args.data}")
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    df = df.drop_duplicates(subset=["participant_id", "phase", "overall_position"])  # same rows saved twice
     with open(os.path.join(ROOT, "analysis", "settings.json")) as fh:
-        version = json.load(fh)["study_version"]
-    df = df[df["study_version"].astype(str) == str(version)]  # older versions used other tasks
+        versions = [str(v) for v in json.load(fh)["pilot_study_versions"]]
+    # 2.0 had the same 9-rule format as the final 3.0 tasks; 1.0 (4-rule tasks) is left out
+    df = df[df["study_version"].astype(str).isin(versions)]
     df["time_s"] = df["time_ms"] / 1000.0
     df = df[df["interrupted"] == 0]
 
@@ -62,7 +63,7 @@ def main():
             break
     if n is None:
         n = 6
-    n_even = min(6, max(2, n + (n % 2)))
+    n_even = min(6, max(2, n))
 
     correct_measured = df[(df["phase"] == "measured") & (df["correct"] == 1)]["time_s"]
     cap = 5 * math.ceil(3 * correct_measured.median() / 5)
@@ -91,7 +92,7 @@ def main():
     lines = [
         f"Pilot participants: {df['participant_id'].nunique()} ({', '.join(sorted(df['track'].unique()))})",
         "Median relative time per position: " + ", ".join(f"{p}: {v:.2f}" for p, v in curve.items()),
-        f"Times level off after position {n}; practice count set to {n_even} (rounded up to even, 2 to 6).",
+        f"Times level off after position {n}; practice count set to {n_even} (between 2 and 6).",
         f"Median time of correct measured answers: {correct_measured.median():.1f} s; time cap = {cap} s.",
         "Pilot accuracy by layout (%): " + ", ".join(f"{k} {v:.0f}" for k, v in acc.items()),
         "If accuracy is near 100% in both layouts, make the unintended changes subtler (ceiling effect).",

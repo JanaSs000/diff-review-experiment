@@ -150,8 +150,8 @@ SPECS = [
                 ("age >= 65", "visitors aged 65 or older", "pay", 12), ("group", "group visitors", "pay", 14),
                 ('day == "Sunday"', "visitors on Sundays", "pay", 15), ("evening", "evening visitors", "pay", 16),
                 (D, "everyone else", "pays", 20)],
-         request="Raise the student price from CHF 12 to CHF 13 and the Sunday price from CHF 15 to CHF 16; keep everything else unchanged.",
-         request_edits=[("value", 3, 13), ("value", 6, 16)]),
+         request="Raise the student price from CHF 12 to CHF 13 and add a rule that visitors on Saturdays pay CHF 17, placed after the Sunday rule; keep everything else unchanged.",
+         request_edits=[("value", 3, 13), ("add", 7, ('day == "Saturday"', "visitors on Saturdays", "pay", 17))]),
     dict(id="S02", set="A", truth="incorrect", kind="value", position="inline", hunks=2,
          func="def pool_ticket(age, student, member, evening, card):",
          rules=[("age < 4", "children younger than 4", "pay", 0), ("member", "members", "pay", 4),
@@ -171,7 +171,7 @@ SPECS = [
                 (D, "all other tickets", "cost", 16)],
          request="Raise the price for viewers aged 65 or older from CHF 12 to CHF 13 and the Saturday price from CHF 18 to CHF 19; keep everything else unchanged.",
          request_edits=[("value", 4, 13), ("value", 7, 19)],
-         unintended=("cond", 4, "age >= 60", "viewers aged 60 or older")),
+         unintended=("cond", 4, "age > 65", "viewers older than 65")),
     dict(id="S04", set="A", truth="incorrect", kind="removed", position="bottom", hunks=3,
          func="def shipping_cost(weight, express, abroad, member, fragile, oversize):",
          rules=[("oversize", "oversize parcels", "cost", 60), ("weight > 30", "parcels heavier than 30 kg", "cost", 45),
@@ -218,8 +218,8 @@ SPECS = [
                 ("student", "students", "pay", 16), ("group", "group visitors", "pay", 18),
                 ("age >= 65", "visitors aged 65 or older", "pay", 17), ('day == "Monday"', "visitors on Mondays", "pay", 19),
                 (D, "everyone else", "pays", 24)],
-         request="Raise the price for children younger than 16 from CHF 12 to CHF 13 and the standard price from CHF 24 to CHF 25; keep everything else unchanged.",
-         request_edits=[("value", 3, 13), ("value", 8, 25)]),
+         request="Remove the special price for visitors with a disability card and raise the price for group visitors from CHF 18 to CHF 19; keep everything else unchanged.",
+         request_edits=[("remove", 2), ("value", 5, 19)]),
 
     # ------------------------------------------------------------ set B
     dict(id="S09", set="B", truth="correct", kind="none", position=None, hunks=2,
@@ -229,8 +229,8 @@ SPECS = [
                 ("student", "students", "pay", 30), ("matinee", "matinee tickets", "cost", 45),
                 ("row >= 20", "seats in row 20 or further back", "cost", 35), ("age >= 65", "visitors aged 65 or older", "pay", 50),
                 (D, "all other tickets", "cost", 60)],
-         request="Raise the premiere price from CHF 90 to CHF 95 and the matinee price from CHF 45 to CHF 48; keep everything else unchanged.",
-         request_edits=[("value", 0, 95), ("value", 5, 48)]),
+         request="Raise the premiere price from CHF 90 to CHF 95 and add a rule that seats in rows 4 to 8 cost CHF 70, placed after the rule for rows 1 to 3; keep everything else unchanged.",
+         request_edits=[("value", 0, 95), ("add", 2, ("row <= 8", "seats in rows 4 to 8", "cost", 70))]),
     dict(id="S10", set="B", truth="incorrect", kind="removed", position="adjacent", hunks=2,
          func="def taxi_fare(km, night, airport, luggage, wheelchair, shared):",
          rules=[("airport", "airport trips", "cost", 70), ("km > 50", "trips longer than 50 km", "cost", 120),
@@ -260,7 +260,7 @@ SPECS = [
                 (D, "all other plans", "cost", 29)],
          request="Lower the student price from CHF 25 to CHF 23 and the price for plans with more than 20 GB from CHF 35 to CHF 33; keep everything else unchanged.",
          request_edits=[("value", 3, 23), ("value", 6, 33)],
-         unintended=("value", 1, 55)),
+         unintended=("value", 1, 51)),
     dict(id="S13", set="B", truth="incorrect", kind="condition", position="bottom", hunks=3,
          func="def ski_pass(age, local, half_day, season, student, group):",
          rules=[('season == "spring"', "spring passes", "cost", 45), ("age < 6", "children younger than 6", "pay", 0),
@@ -270,7 +270,7 @@ SPECS = [
                 (D, "everyone else", "pays", 68)],
          request="Raise the price for locals from CHF 40 to CHF 42 and the student price from CHF 50 to CHF 52; keep everything else unchanged.",
          request_edits=[("value", 2, 42), ("value", 4, 52)],
-         unintended=("cond", 7, "age >= 75", "skiers aged 75 or older")),
+         unintended=("cond", 7, "age > 70", "skiers older than 70")),
     dict(id="S14", set="B", truth="correct", kind="none", position=None, hunks=3,
          func="def concert_ticket(age, vip, presale, student, standing, member):",
          rules=[("vip", "VIP tickets", "cost", 180), ("member", "members", "pay", 60),
@@ -296,8 +296,8 @@ SPECS = [
                 ('size == "suv"', "SUVs", "pay", 24), ("eco", "eco washes", "cost", 14),
                 ('weekday == "Monday"', "washes on Mondays", "cost", 16), ('program == "basic"', "basic washes", "cost", 12),
                 (D, "all other washes", "cost", 20)],
-         request="Raise the price for vans from CHF 30 to CHF 32 and lower the eco price from CHF 14 to CHF 13; keep everything else unchanged.",
-         request_edits=[("value", 1, 32), ("value", 5, 13)]),
+         request="Raise the price for vans from CHF 30 to CHF 32 and remove the Monday price; keep everything else unchanged.",
+         request_edits=[("value", 1, 32), ("remove", 6)]),
 ]
 
 HEADER = """// Experimental materials for Assignment 2.
@@ -320,7 +320,8 @@ HEADER = """// Experimental materials for Assignment 2.
 //   hunks     number of separate highlighted areas in the diff (2 or 3)
 //   request   the change request shown to the participant (identical in both tracks)
 //
-// Every request changes 2 or 3 rules. In each set, 2 correct and 2 incorrect scenarios
+// Every request changes 2 or 3 rules; some requests add or remove a rule, so an added or
+// removed line is not suspicious by itself. In each set, 2 correct and 2 incorrect scenarios
 // have 2 highlighted areas and 2 of each have 3, so counting areas never gives the
 // answer away: the participant has to compare each change with the request.
 """

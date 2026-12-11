@@ -131,7 +131,7 @@ Task order inside each part is shuffled with a seeded generator; the seed is log
 | Scenario content | Identical in both layouts | Both layouts are built from the same diff |
 | Visual style | Same font, size, colours, line numbers and −/+ markers | One stylesheet |
 | Screen | Window at least 1280 px wide | Checked before the start and before every task |
-| Distractions | One sitting, notifications off | Asked on the welcome page; tab switches and window blur are logged per task |
+| Distractions | One sitting, notifications off | Asked on the welcome page; tab switches and time out of focus are logged per task |
 | Practice | `PRACTICE_COUNT` tasks, set from the pilot | `app/config.js` |
 | Feedback | None on measured tasks | Only practice tasks show feedback |
 | Timing | From the first paint of the task to the click, `performance.now()` | Measured in the browser, independent of the network |
@@ -146,7 +146,7 @@ Task order inside each part is shuffled with a seeded generator; the seed is log
 | `truth`, `unintended_kind`, `unintended_position`, `diff_areas` | Ground truth of the scenario: kind and place of the unintended change (`adjacent`, `top`, `bottom`), number of highlighted areas |
 | `answer`, `correct` | `yes`/`no`, and 1 if it matches the ground truth |
 | `time_ms` | Response time in milliseconds |
-| `interrupted`, `blur_count` | 1 if the tab was hidden or the window lost focus during the task |
+| `interrupted`, `blur_count`, `unfocused_ms` | `interrupted` is 1 if the tab was hidden or the window was out of focus for more than 2 s in total during the task; the number of focus losses and their total duration are logged too |
 | `can_read_code` … `device` | Background answers |
 | `window_width`, `window_height`, `user_agent` | Screen and browser |
 | `preferred_layout`, `comments` | Closing questions |
@@ -169,13 +169,15 @@ If you change the script later, use *Deploy > Manage deployments > Edit > New ve
 
 ## 3. Pilot: fix the practice count and the time cap
 
+**Done on 11 December 2026** with 3 code-track participants (`data/pilot/pilot-2026-12-11.csv`, tasks of version 2.0). Result (`results/pilot-summary.txt`, `analysis/figures/fig4-pilot-learning-curve.png`): times dropped sharply over the first 3 tasks and levelled off after task 3, so **3 practice tasks** are used; the **time cap is 45 s** (3 x the 14.9 s median). Accuracy was 96%, close to the ceiling, so for version 3.0 the hidden changes were made subtler and some requests now add or remove a rule. An earlier pilot with 4-rule tasks (version 1.0) was even closer to the ceiling and is not used. A text-track pilot participant is still to be added.
+
 Run at least 2 pilot participants per track with `?pilot=1`, put their files (or the sheet's `pilot` tab as CSV) in `data/pilot/`, then:
 
 ```bash
 python3 analysis/pilot.py
 ```
 
-The script plots each response time relative to the participant's typical time against its position in the session (`analysis/figures/fig4-pilot-learning-curve.png`). The practice count is the first position after which the median curve stays within 1.2 times the typical time for the next 3 tasks, rounded up to an even number (2 to 6). The time cap is 3 times the median time of correct measured answers, rounded up to 5 s. The result is written to `results/pilot-summary.txt`.
+The script plots each response time relative to the participant's typical time against its position in the session (`analysis/figures/fig4-pilot-learning-curve.png`). The practice count is the first position after which the median curve stays within 1.2 times the typical time for the next 2 tasks (between 2 and 6). The time cap is 3 times the median time of correct measured answers, rounded up to 5 s. The result is written to `results/pilot-summary.txt`.
 
 Then set `PRACTICE_COUNT` in `app/config.js` and `time_cap_s` in `analysis/settings.json`, and do not change them again.
 
@@ -191,7 +193,7 @@ Cleaning rules, fixed before data collection:
 | --- | --- |
 | Participant did not complete all 16 measured tasks | Participant excluded |
 | Time below `min_time_s` (1 s) | Accidental click: task removed from accuracy and time |
-| Tab switch or window blur during the task | Task removed from time, kept for accuracy |
+| Tab hidden, or window out of focus for more than 2 s, during the task | Task removed from time, kept for accuracy |
 | Time above `time_cap_s` | Task removed from time, kept for accuracy |
 | Wrong answer | Task removed from the primary time analysis; kept in the sensitivity analysis |
 

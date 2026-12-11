@@ -60,11 +60,20 @@
   function wideEnough() { return window.innerWidth >= CONFIG.MIN_WIDTH; }
 
   // ---------- interruption tracking (the human version of "background load") ----------
-  function markInterrupted() {
-    if (state.current) { state.current.interrupted = true; state.current.blurCount++; }
-  }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) markInterrupted(); });
-  window.addEventListener("blur", markInterrupted);
+  // A task counts as interrupted if the tab was hidden, or the window was out of focus
+  // for more than UNFOCUSED_LIMIT_MS in total. Short focus losses (a second monitor,
+  // a notification, a browser extension) are logged but do not count.
+  const UNFOCUSED_LIMIT_MS = 2000;
+  let blurredAt = null;
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state.current) state.current.hidden = true; });
+  window.addEventListener("blur", () => {
+    blurredAt = performance.now();
+    if (state.current) state.current.blurCount++;
+  });
+  window.addEventListener("focus", () => {
+    if (blurredAt !== null && state.current) state.current.unfocusedMs += performance.now() - Math.max(blurredAt, state.current.start);
+    blurredAt = null;
+  });
 
   // ---------- diff rendering ----------
   function renderDiff(scenario, track, layout) {
@@ -238,11 +247,13 @@
     `);
     // Start timing once the task has actually been painted.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      state.current = { start: performance.now(), startedAt: new Date().toISOString(), interrupted: false, blurCount: 0 };
+      state.current = { start: performance.now(), startedAt: new Date().toISOString(), hidden: false, blurCount: 0, unfocusedMs: 0 };
+      if (!document.hasFocus()) blurredAt = performance.now();
     }));
     const answer = a => {
       if (!state.current) return; // clicked before the first paint finished
       const time = performance.now() - state.current.start;
+      if (blurredAt !== null) state.current.unfocusedMs += performance.now() - Math.max(blurredAt, state.current.start);
       record(t, a, time);
       document.getElementById("yes").disabled = true;
       document.getElementById("no").disabled = true;
@@ -289,8 +300,9 @@
       answer: answer,
       correct: (answer === "yes") === (s.truth === "correct") ? 1 : 0,
       time_ms: timeMs.toFixed(1),
-      interrupted: state.current.interrupted ? 1 : 0,
+      interrupted: state.current.hidden || state.current.unfocusedMs > UNFOCUSED_LIMIT_MS ? 1 : 0,
       blur_count: state.current.blurCount,
+      unfocused_ms: state.current.unfocusedMs.toFixed(0),
       started_at: state.current.startedAt,
       can_read_code: state.background.can_read_code,
       programming_years: state.background.programming_years,

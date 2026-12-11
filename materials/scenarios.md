@@ -25,7 +25,7 @@ Generated from `app/scenarios.js` by `tools/export_materials.js`. Do not edit by
 
 ### S01 (set A): correct
 
-**Request:** Raise the student price from CHF 12 to CHF 13 and the Sunday price from CHF 15 to CHF 16; keep everything else unchanged.
+**Request:** Raise the student price from CHF 12 to CHF 13 and add a rule that visitors on Saturdays pay CHF 17, placed after the Sunday rule; keep everything else unchanged.
 
 Code, before:
 
@@ -52,7 +52,8 @@ def museum_ticket(age, student, member, day, group, evening):
     if student: return 13
     if age >= 65: return 12
     if group: return 14
-    if day == "Sunday": return 16
+    if day == "Sunday": return 15
+    if day == "Saturday": return 17
     if evening: return 16
     return 20
 ```
@@ -80,7 +81,8 @@ Otherwise, children younger than 16 pay CHF 8.
 Otherwise, students pay CHF 13.
 Otherwise, visitors aged 65 or older pay CHF 12.
 Otherwise, group visitors pay CHF 14.
-Otherwise, visitors on Sundays pay CHF 16.
+Otherwise, visitors on Sundays pay CHF 15.
+Otherwise, visitors on Saturdays pay CHF 17.
 Otherwise, evening visitors pay CHF 16.
 Everyone else pays CHF 20.
 ```
@@ -174,7 +176,7 @@ def cinema_ticket(age, student, day, imax, member, matinee):
     if member: return 11
     if age < 12: return 10
     if student: return 12
-    if age >= 60: return 13
+    if age > 65: return 13
     if day == "Tuesday": return 11
     if matinee: return 13
     if day == "Saturday": return 19
@@ -202,7 +204,7 @@ IMAX screenings cost CHF 22.
 Otherwise, members pay CHF 11.
 Otherwise, children younger than 12 pay CHF 10.
 Otherwise, students pay CHF 12.
-Otherwise, viewers aged 60 or older pay CHF 13.
+Otherwise, viewers older than 65 pay CHF 13.
 Otherwise, tickets on Tuesdays cost CHF 11.
 Otherwise, matinee tickets cost CHF 13.
 Otherwise, tickets on Saturdays cost CHF 19.
@@ -459,7 +461,7 @@ Everyone else pays CHF 70.
 
 ### S08 (set A): correct
 
-**Request:** Raise the price for children younger than 16 from CHF 12 to CHF 13 and the standard price from CHF 24 to CHF 25; keep everything else unchanged.
+**Request:** Remove the special price for visitors with a disability card and raise the price for group visitors from CHF 18 to CHF 19; keep everything else unchanged.
 
 Code, before:
 
@@ -482,13 +484,12 @@ Code, after:
 def zoo_ticket(age, student, member, group, day, disabled):
     if age < 3: return 0
     if member: return 5
-    if disabled: return 10
-    if age < 16: return 13
+    if age < 16: return 12
     if student: return 16
-    if group: return 18
+    if group: return 19
     if age >= 65: return 17
     if day == "Monday": return 19
-    return 25
+    return 24
 ```
 
 Text, before:
@@ -510,18 +511,17 @@ Text, after:
 ```
 Children younger than 3 pay nothing.
 Otherwise, members pay CHF 5.
-Otherwise, visitors with a disability card pay CHF 10.
-Otherwise, children younger than 16 pay CHF 13.
+Otherwise, children younger than 16 pay CHF 12.
 Otherwise, students pay CHF 16.
-Otherwise, group visitors pay CHF 18.
+Otherwise, group visitors pay CHF 19.
 Otherwise, visitors aged 65 or older pay CHF 17.
 Otherwise, visitors on Mondays pay CHF 19.
-Everyone else pays CHF 25.
+Everyone else pays CHF 24.
 ```
 
 ### S09 (set B): correct
 
-**Request:** Raise the premiere price from CHF 90 to CHF 95 and the matinee price from CHF 45 to CHF 48; keep everything else unchanged.
+**Request:** Raise the premiere price from CHF 90 to CHF 95 and add a rule that seats in rows 4 to 8 cost CHF 70, placed after the rule for rows 1 to 3; keep everything else unchanged.
 
 Code, before:
 
@@ -544,10 +544,11 @@ Code, after:
 def theatre_ticket(age, student, row, premiere, member, matinee):
     if premiere: return 95
     if row <= 3: return 75
+    if row <= 8: return 70
     if member: return 40
     if age < 18: return 25
     if student: return 30
-    if matinee: return 48
+    if matinee: return 45
     if row >= 20: return 35
     if age >= 65: return 50
     return 60
@@ -572,10 +573,11 @@ Text, after:
 ```
 Premiere tickets cost CHF 95.
 Otherwise, seats in rows 1 to 3 cost CHF 75.
+Otherwise, seats in rows 4 to 8 cost CHF 70.
 Otherwise, members pay CHF 40.
 Otherwise, visitors younger than 18 pay CHF 25.
 Otherwise, students pay CHF 30.
-Otherwise, matinee tickets cost CHF 48.
+Otherwise, matinee tickets cost CHF 45.
 Otherwise, seats in row 20 or further back cost CHF 35.
 Otherwise, visitors aged 65 or older pay CHF 50.
 All other tickets cost CHF 60.
@@ -729,7 +731,7 @@ Code, after:
 ```
 def monthly_plan(gb, roaming, student, family, contract, senior):
     if roaming: return 55
-    if gb > 100: return 55
+    if gb > 100: return 51
     if family: return 40
     if student: return 23
     if senior: return 22
@@ -757,7 +759,7 @@ Text, after:
 
 ```
 Plans with roaming cost CHF 55.
-Otherwise, plans with more than 100 GB cost CHF 55.
+Otherwise, plans with more than 100 GB cost CHF 51.
 Otherwise, family plans cost CHF 40.
 Otherwise, student plans cost CHF 23.
 Otherwise, senior plans cost CHF 22.
@@ -797,7 +799,7 @@ def ski_pass(age, local, half_day, season, student, group):
     if student: return 52
     if group: return 55
     if half_day: return 48
-    if age >= 75: return 30
+    if age > 70: return 30
     return 68
 ```
 
@@ -825,7 +827,7 @@ Otherwise, children younger than 16 pay CHF 35.
 Otherwise, students pay CHF 52.
 Otherwise, group members pay CHF 55.
 Otherwise, half-day passes cost CHF 48.
-Otherwise, skiers aged 75 or older pay CHF 30.
+Otherwise, skiers older than 70 pay CHF 30.
 Everyone else pays CHF 68.
 ```
 
@@ -955,7 +957,7 @@ All other tickets cost CHF 38.
 
 ### S16 (set B): correct
 
-**Request:** Raise the price for vans from CHF 30 to CHF 32 and lower the eco price from CHF 14 to CHF 13; keep everything else unchanged.
+**Request:** Raise the price for vans from CHF 30 to CHF 32 and remove the Monday price; keep everything else unchanged.
 
 Code, before:
 
@@ -981,8 +983,7 @@ def car_wash(size, program, member, weekday, interior, eco):
     if member: return 15
     if interior: return 28
     if size == "suv": return 24
-    if eco: return 13
-    if weekday == "Monday": return 16
+    if eco: return 14
     if program == "basic": return 12
     return 20
 ```
@@ -1009,8 +1010,7 @@ Otherwise, vans pay CHF 32.
 Otherwise, members pay CHF 15.
 Otherwise, washes with interior cleaning cost CHF 28.
 Otherwise, SUVs pay CHF 24.
-Otherwise, eco washes cost CHF 13.
-Otherwise, washes on Mondays cost CHF 16.
+Otherwise, eco washes cost CHF 14.
 Otherwise, basic washes cost CHF 12.
 All other washes cost CHF 20.
 ```

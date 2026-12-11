@@ -55,7 +55,7 @@ const CSV_COLUMNS = [
   "study_version", "participant_id", "pilot", "track", "group", "group_source", "seed",
   "phase", "block", "position_in_block", "overall_position",
   "scenario_id", "scenario_set", "layout", "truth", "unintended_kind", "unintended_position", "diff_areas",
-  "answer", "correct", "time_ms", "interrupted", "blur_count", "started_at",
+  "answer", "correct", "time_ms", "interrupted", "blur_count", "unfocused_ms", "started_at",
   "can_read_code", "programming_years", "diff_familiarity", "role", "device",
   "window_width", "window_height", "user_agent", "preferred_layout", "comments",
 ];

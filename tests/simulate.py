@@ -14,7 +14,7 @@ COLUMNS = [
     "study_version", "participant_id", "pilot", "track", "group", "group_source", "seed",
     "phase", "block", "position_in_block", "overall_position",
     "scenario_id", "scenario_set", "layout", "truth", "unintended_kind", "unintended_position", "diff_areas",
-    "answer", "correct", "time_ms", "interrupted", "blur_count", "started_at",
+    "answer", "correct", "time_ms", "interrupted", "blur_count", "unfocused_ms", "started_at",
     "can_read_code", "programming_years", "diff_familiarity", "role", "device",
     "window_width", "window_height", "user_agent", "preferred_layout", "comments",
 ]
@@ -61,10 +61,10 @@ def main():
             p_ok = min(0.99, skill + (0.05 if r["layout"] == "side-by-side" else 0))
             ok = rng.random() < p_ok
             ans_yes = (r["truth"] == "correct") == ok
-            r.update(study_version="2.0", participant_id=pid, pilot=int(a.pilot), track=track, group=group,
+            r.update(study_version="3.0", participant_id=pid, pilot=int(a.pilot), track=track, group=group,
                      group_source="url", seed=1, unintended_kind="", unintended_position="", diff_areas=1,
                      answer="yes" if ans_yes else "no", correct=int(ok), time_ms=f"{t * 1000:.1f}",
-                     interrupted=int(rng.random() < 0.02), blur_count=0, started_at="",
+                     interrupted=int(rng.random() < 0.02), blur_count=0, unfocused_ms=0, started_at="",
                      can_read_code="yes" if track == "code" else "no", programming_years="3-5" if track == "code" else "0",
                      diff_familiarity=rng.randint(1, 5), role="master", device="laptop", window_width=1440,
                      window_height=900, user_agent="simulated", preferred_layout=rng.choice(["unified", "side-by-side", "none"]),
