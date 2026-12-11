@@ -147,7 +147,7 @@ Task order inside each part is shuffled with a seeded generator; the seed is log
 | `answer`, `correct` | `yes`/`no`, and 1 if it matches the ground truth |
 | `time_ms` | Response time in milliseconds |
 | `interrupted`, `blur_count`, `unfocused_ms` | `interrupted` is 1 if the tab was hidden or the window was out of focus for more than 2 s in total during the task; the number of focus losses and their total duration are logged too |
-| `can_read_code` … `device` | Background answers |
+| `can_read_code` … `device` | Background answers (programming years, diff-tool familiarity 1-5, role, age group, gender, device); age group and gender allow "prefer not to say" and are only used to describe the sample |
 | `window_width`, `window_height`, `user_agent` | Screen and browser |
 | `preferred_layout`, `comments` | Closing questions |
 
@@ -202,12 +202,13 @@ Per participant and layout the script computes accuracy (%) and the median respo
 
 | File | Content |
 | --- | --- |
-| `results/table1-sample.csv` | Participants per track and group, experience, preferences |
-| `results/table2-results.csv` | Accuracy and response time per layout and track: mean with 95% CI, median, SD, IQR |
+| `results/table1-sample.csv` | Participants per track and group, experience, preferences, role, age group and gender (report section 2.3) |
+| `results/table2-results.csv` | Accuracy and response time per track and layout: five-number summary (min, Q1, median, Q3, max), mean, SD and 95% CI of the mean (report section 3.2) |
 | `results/table3-tests.csv` | Paired t-tests (side-by-side minus unified) with 95% CI of the difference, Cohen's d_z, Shapiro-Wilk p of the differences, and Wilcoxon signed-rank as a check |
 | `results/accuracy-by-truth.csv` | Detection of unintended changes vs acceptance of clean changes |
 | `results/exclusions.csv` | Tasks removed by each rule, per layout |
 | `results/per-participant.csv` | The paired values the tests use |
+| `analysis/figures/fig0-design.png` | Design figure for report section 2.2, drawn by `python3 tools/design_figure.py` |
 | `analysis/figures/fig1-accuracy.png` | Accuracy per participant and layout |
 | `analysis/figures/fig2-response-time.png` | Median response time per participant and layout |
 | `analysis/figures/fig3-speed-accuracy.png` | Accuracy against time |

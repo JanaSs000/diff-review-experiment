@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.goto(app + "?" + query)
     if shots: pg.screenshot(path=str(out/"01-welcome.png"), full_page=True)
     pg.check("#consent"); pg.click("#start")
-    for name, val in [("can_read_code", "yes" if "track=text" not in query else "no"), ("programming_years", "3-5"), ("diff_familiarity", "4"), ("role", "master"), ("device", "laptop")]:
+    for name, val in [("can_read_code", "yes" if "track=text" not in query else "no"), ("programming_years", "3-5"), ("diff_familiarity", "4"), ("role", "master"), ("age_group", "20-24"), ("gender", "prefer_not"), ("device", "laptop")]:
         pg.check(f'input[name="{name}"][value="{val}"]')
     pg.click("#next")
     if shots: pg.screenshot(path=str(out/"02-intro.png"), full_page=True)

@@ -148,12 +148,14 @@
         ${radio("programming_years", "How many years of programming experience do you have?", [["0", "None"], ["<1", "Less than 1 year"], ["1-2", "1 to 2 years"], ["3-5", "3 to 5 years"], [">5", "More than 5 years"]])}
         ${radio("diff_familiarity", "How familiar are you with tools that show changes between two versions (for example GitHub, Git, or Track Changes in Word)?", [["1", "1 - Never used them"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5 - Use them every week"]])}
         ${radio("role", "What describes you best?", [["bachelor", "Bachelor student"], ["master", "Master student"], ["phd", "PhD student or researcher"], ["professional", "Working professional"], ["other", "Other"]])}
+        ${radio("age_group", "How old are you?", [["<20", "Under 20"], ["20-24", "20 to 24"], ["25-29", "25 to 29"], ["30-39", "30 to 39"], ["40-49", "40 to 49"], ["50+", "50 or older"], ["prefer_not", "Prefer not to say"]])}
+        ${radio("gender", "What is your gender?", [["woman", "Woman"], ["man", "Man"], ["nonbinary", "Non-binary"], ["self", "Other"], ["prefer_not", "Prefer not to say"]])}
         ${radio("device", "Which device are you using?", [["laptop", "Laptop screen"], ["external", "Laptop or desktop with an external monitor"]])}
       </form>
       <div class="actions"><button id="next" disabled>Continue</button></div>
     `);
     const form = document.getElementById("bg");
-    const names = ["can_read_code", "programming_years", "diff_familiarity", "role", "device"];
+    const names = ["can_read_code", "programming_years", "diff_familiarity", "role", "age_group", "gender", "device"];
     form.addEventListener("change", () => {
       document.getElementById("next").disabled = !names.every(n => form.querySelector(`input[name="${n}"]:checked`));
     });
@@ -308,6 +310,8 @@
       programming_years: state.background.programming_years,
       diff_familiarity: state.background.diff_familiarity,
       role: state.background.role,
+      age_group: state.background.age_group,
+      gender: state.background.gender,
       device: state.background.device,
       window_width: window.innerWidth,
       window_height: window.innerHeight,

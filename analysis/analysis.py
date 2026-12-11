@@ -133,6 +133,13 @@ def per_participant(df):
 
 
 # ---------------------------------------------------------------- tables
+def counts(s, col, levels):
+    """Number of participants per level of a background question (blank if not asked)."""
+    if col not in s.columns:
+        return {f"{col}_{lv}": "" for lv in levels}
+    return {f"{col}_{lv}": int((s[col].astype(str) == lv).sum()) for lv in levels}
+
+
 def table_sample(df):
     p = df.drop_duplicates("participant_id")
     rows = []
@@ -147,32 +154,30 @@ def table_sample(df):
             "prefers_unified": int((s["preferred_layout"] == "unified").sum()),
             "prefers_side_by_side": int((s["preferred_layout"] == "side-by-side").sum()),
             "no_preference": int((s["preferred_layout"] == "none").sum()),
+            **counts(s, "role", ["bachelor", "master", "phd", "professional", "other"]),
+            **counts(s, "age_group", ["<20", "20-24", "25-29", "30-39", "40-49", "50+", "prefer_not"]),
+            **counts(s, "gender", ["woman", "man", "nonbinary", "self", "prefer_not"]),
         })
     return pd.DataFrame(rows)
 
 
 def table_results(pp):
+    """Five-number summary plus mean, SD and 95% CI of the per-participant values,
+    for each track, layout and measure (accuracy in %, median correct time in s)."""
+    measures = [("Accuracy (%)", "accuracy_pct", f_pct), ("Time, correct answers (s)", "median_time_s", f_s)]
     rows = []
     for scope in TRACKS + ["all"]:
         s = pp if scope == "all" else pp[pp["track"] == scope]
-        for lay in LAYOUTS:
-            x = s[s["layout"] == lay]
-            am, al, ah = mean_ci(x["accuracy_pct"])
-            tm, tl, th = mean_ci(x["median_time_s"])
-            t = x["median_time_s"].dropna()
-            rows.append({
-                "track": scope,
-                "layout": LAYOUT_LABEL[lay],
-                "n_participants": len(x),
-                "accuracy_mean_pct": f_pct(am),
-                "accuracy_95ci_pct": f"[{f_pct(al)}, {f_pct(ah)}]",
-                "accuracy_median_pct": f_pct(x["accuracy_pct"].median()),
-                "time_mean_s": f_s(tm),
-                "time_95ci_s": f"[{f_s(tl)}, {f_s(th)}]",
-                "time_median_s": f_s(t.median()),
-                "time_sd_s": f_s(t.std(ddof=1)),
-                "time_iqr_s": f_s(t.quantile(0.75) - t.quantile(0.25)),
-            })
+        for label, col, fmt in measures:
+            for lay in LAYOUTS:
+                x = s.loc[s["layout"] == lay, col].dropna()
+                m, lo, hi = mean_ci(x)
+                rows.append({
+                    "track": scope, "measure": label, "layout": LAYOUT_LABEL[lay], "n": len(x),
+                    "min": fmt(x.min()), "q1": fmt(x.quantile(0.25)), "median": fmt(x.median()),
+                    "q3": fmt(x.quantile(0.75)), "max": fmt(x.max()),
+                    "mean": fmt(m), "sd": fmt(x.std(ddof=1)), "mean_95ci": f"[{fmt(lo)}, {fmt(hi)}]",
+                })
     return pd.DataFrame(rows)
 
 

@@ -15,7 +15,7 @@ COLUMNS = [
     "phase", "block", "position_in_block", "overall_position",
     "scenario_id", "scenario_set", "layout", "truth", "unintended_kind", "unintended_position", "diff_areas",
     "answer", "correct", "time_ms", "interrupted", "blur_count", "unfocused_ms", "started_at",
-    "can_read_code", "programming_years", "diff_familiarity", "role", "device",
+    "can_read_code", "programming_years", "diff_familiarity", "role", "age_group", "gender", "device",
     "window_width", "window_height", "user_agent", "preferred_layout", "comments",
 ]
 GROUPS = {1: [("A", "unified"), ("B", "side-by-side")], 2: [("A", "side-by-side"), ("B", "unified")],
@@ -66,7 +66,7 @@ def main():
                      answer="yes" if ans_yes else "no", correct=int(ok), time_ms=f"{t * 1000:.1f}",
                      interrupted=int(rng.random() < 0.02), blur_count=0, unfocused_ms=0, started_at="",
                      can_read_code="yes" if track == "code" else "no", programming_years="3-5" if track == "code" else "0",
-                     diff_familiarity=rng.randint(1, 5), role="master", device="laptop", window_width=1440,
+                     diff_familiarity=rng.randint(1, 5), role="master", age_group=rng.choice(["20-24", "25-29"]), gender=rng.choice(["woman", "man"]), device="laptop", window_width=1440,
                      window_height=900, user_agent="simulated", preferred_layout=rng.choice(["unified", "side-by-side", "none"]),
                      comments="")
         name = f"exp02_{'pilot_' if a.pilot else ''}{pid}.csv"
