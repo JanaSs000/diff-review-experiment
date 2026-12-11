@@ -16,7 +16,11 @@ const CONFIG = {
   // Minimum window width in pixels, so the side-by-side layout is never squeezed.
   MIN_WIDTH: 1280,
 
-  // Shown on the last page: where participants send their CSV file.
+  // Google Apps Script web-app URL that collects results in a Google Sheet (see tools/google-apps-script.gs).
+  // Leave empty to use server.py instead (or, when opened as a file, a CSV download).
+  RESULTS_URL: "",
+
+  // Shown on the last page if saving online fails: where participants send their CSV file.
   SUBMIT_INSTRUCTIONS: "Please send the downloaded file to the experimenter (by email or the chat you received the link in).",
 };
 

@@ -9,6 +9,7 @@ Experimentation & Evaluation 2026, Assignment 2.
 ```text
 experiment-02/
 ├── README.md
+├── index.html                 # redirects the GitHub Pages address to app/
 ├── server.py                  # local server: serves the app, assigns groups, saves results to data/
 ├── app/                       # the web application (plain HTML/CSS/JS, no build step)
 │   ├── index.html
@@ -30,7 +31,9 @@ experiment-02/
 │   └── figures/
 ├── results/                   # tables written by the analysis scripts
 ├── tests/                     # material checks, counterbalancing checks, simulator, browser walkthrough
-└── tools/export_materials.js
+└── tools/
+    ├── export_materials.js
+    └── google-apps-script.gs  # collects results in a Google Sheet when hosted on GitHub Pages
 ```
 
 ## Requirements
@@ -63,9 +66,10 @@ Each kind of unintended change (changed value, changed condition, removed rule, 
 
 ## 2. Run the experiment
 
-There are two ways to run it:
+There are three ways to run it:
 
-- **With the server (recommended):** `python3 server.py`, then open http://localhost:8000. Groups are assigned automatically and each participant's file is saved straight into `data/main/` (or `data/pilot/`). Use this for the shared link (section 2a).
+- **GitHub Pages + Google Sheet (used for the study):** always online, results collected in a Google Sheet, groups balanced by the sheet script (section 2b).
+- **With the local server:** `python3 server.py`, then open http://localhost:8000. Groups are assigned automatically and each participant's file is saved straight into `data/main/` (or `data/pilot/`). Use this for the shared link (section 2a).
 - **Without a server:** open `app/index.html` directly. The group comes from `?group=` (or is random) and the participant downloads a CSV file at the end and sends it to you.
 
 URL parameters:
@@ -131,7 +135,7 @@ Task order inside each part is shuffled with a seeded generator; the seed is log
 
 | Column | Meaning |
 | --- | --- |
-| `participant_id`, `track`, `group`, `group_source`, `seed` | Who, which track and group, and how the group was set (`server`, `url` or `random`) |
+| `participant_id`, `track`, `group`, `group_source`, `seed` | Who, which track and group, and how the group was set (`server` = the Google Sheet script or server.py, `url`, or `random`) |
 | `phase`, `block`, `position_in_block`, `overall_position` | `practice` (block 0) or `measured` (block 1 or 2) and position |
 | `scenario_id`, `scenario_set`, `layout` | What was shown and how |
 | `truth`, `unintended_kind`, `unintended_position`, `diff_areas` | Ground truth of the scenario: kind and place of the unintended change (`adjacent`, `top`, `bottom`), number of highlighted areas |
@@ -142,9 +146,25 @@ Task order inside each part is shuffled with a seeded generator; the seed is log
 | `window_width`, `window_height`, `user_agent` | Screen and browser |
 | `preferred_layout`, `comments` | Closing questions |
 
+### 2b. Hosting on GitHub Pages with a Google Sheet
+
+One-time setup:
+
+1. **Google Sheet.** Create an empty Google Sheet (for example "diff-review-results"). Open *Extensions > Apps Script*, delete the example code, paste the whole of `tools/google-apps-script.gs`, and save.
+2. **Deploy the script.** Click *Deploy > New deployment*, choose type *Web app*, set *Execute as: Me* and *Who has access: Anyone*, then *Deploy*. Allow the permissions it asks for (Google warns that the app is unverified: choose *Advanced > Go to … (unsafe)*; it is your own script). Copy the *Web app URL* (it ends in `/exec`).
+3. **Connect the app.** Paste that URL into `RESULTS_URL` in `app/config.js`, commit and push.
+4. **Turn on Pages.** On GitHub: *Settings > General > Danger Zone > Change visibility > Public* (free Pages needs a public repository), then *Settings > Pages*, *Source: Deploy from a branch*, branch `main`, folder `/ (root)`, *Save*. After about a minute the study is at `https://<username>.github.io/diff-review-experiment/`.
+5. **Test.** Open the link with `?pid=TEST` and finish one run. The sheet now has a tab `main` with 18 rows. Delete those rows (keep the header row) before inviting anyone.
+
+Results land in the tab `main` (pilot runs, `?pilot=1`, in the tab `pilot`), one row per task, with every value stored as text. If the script is ever unreachable, the app falls back to a random group and a CSV download, which the participant sends to you.
+
+To analyse: open the tab, *File > Download > Comma-separated values (.csv)*, and save the file in `data/main/` (the pilot tab in `data/pilot/`). The scripts read every CSV file in the folder, whether it holds one participant or all of them.
+
+If you change the script later, use *Deploy > Manage deployments > Edit > New version* so the URL stays the same.
+
 ## 3. Pilot: fix the practice count and the time cap
 
-Run at least 2 pilot participants per track with `?pilot=1`, put their files in `data/pilot/`, then:
+Run at least 2 pilot participants per track with `?pilot=1`, put their files (or the sheet's `pilot` tab as CSV) in `data/pilot/`, then:
 
 ```bash
 python3 analysis/pilot.py

@@ -19,18 +19,24 @@
     current: null, // { start, interrupted, blurCount }
   };
 
-  // Served by server.py (http/https): groups come from the server and results are uploaded.
-  // Opened as a file: groups are random (or from ?group=) and results are downloaded.
+  // Where groups come from and results go:
+  //   CONFIG.RESULTS_URL set   -> the Google Apps Script web app (GitHub Pages hosting)
+  //   served over http(s)      -> server.py on the experimenter's laptop
+  //   opened as a file         -> random group (or ?group=) and a CSV download
+  // If the online part fails, the app falls back to a random group and a CSV download.
   const serverMode = window.location.protocol.startsWith("http");
+  const sheetMode = !!CONFIG.RESULTS_URL;
 
   const g = parseInt(params.get("group"), 10);
   if (GROUPS[g]) { state.group = g; state.groupSource = "url"; }
 
   async function assignGroup() {
     if (state.group) return;
-    if (serverMode) {
+    if (sheetMode || serverMode) {
       try {
-        const r = await fetch(`api/group?track=${state.track}&pilot=${state.pilot ? 1 : 0}`, { cache: "no-store" });
+        const q = `track=${state.track}&pilot=${state.pilot ? 1 : 0}`;
+        const url = sheetMode ? `${CONFIG.RESULTS_URL}?action=group&${q}` : `api/group?${q}`;
+        const r = await fetch(url, { cache: "no-store" });
         const j = await r.json();
         if (GROUPS[j.group]) { state.group = j.group; state.groupSource = "server"; return; }
       } catch (e) { /* fall back to random */ }
@@ -336,15 +342,16 @@
   }
 
   async function done() {
-    if (serverMode) {
+    if (sheetMode || serverMode) {
       show(`<h1>Saving your answers…</h1>`);
       try {
-        const r = await fetch("api/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ participant_id: state.participantId, pilot: state.pilot ? 1 : 0, csv: toCSV(state.rows) }),
-        });
-        if (r.ok) {
+        const body = JSON.stringify({ participant_id: state.participantId, pilot: state.pilot ? 1 : 0, csv: toCSV(state.rows) });
+        // text/plain avoids a CORS preflight, which Google Apps Script does not answer
+        const r = sheetMode
+          ? await fetch(CONFIG.RESULTS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body })
+          : await fetch("api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        const j = r.ok ? await r.json().catch(() => ({})) : {};
+        if (r.ok && j.saved) {
           show(`
             <h1>Thank you!</h1>
             <p>Your answers have been saved. You can close this page now.</p>
