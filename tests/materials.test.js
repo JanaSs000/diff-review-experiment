@@ -28,21 +28,22 @@ for (const set of ["A", "B"]) {
   });
 }
 
-check("highlighted areas never give the answer away: per set, 2 correct and 2 incorrect with 1 area, 2 of each with 2", () => {
+check("highlighted areas never give the answer away: per set, 2 correct and 2 incorrect with 2 areas, 2 of each with 3", () => {
   for (const set of ["A", "B"]) {
     for (const truth of ["correct", "incorrect"]) {
       const h = SCENARIOS.filter(x => x.set === set && x.truth === truth).map(x => x.hunks).sort();
-      assert.deepStrictEqual(h, [1, 1, 2, 2], `${set} ${truth}`);
+      assert.deepStrictEqual(h, [2, 2, 3, 3], `${set} ${truth}`);
     }
   }
 });
 
-check("each kind is adjacent once and separate once; separate changes are top twice and bottom twice", () => {
+check("each kind is hidden next to a requested change once and on a separate rule once; separate ones are top twice, bottom twice", () => {
+  const merged = p => p === "inline" || p === "adjacent";
   for (const kind of ["value", "condition", "removed", "added"]) {
-    const pos = SCENARIOS.filter(x => x.kind === kind).map(x => x.position === "adjacent" ? "adjacent" : "separate").sort();
-    assert.deepStrictEqual(pos, ["adjacent", "separate"], kind);
+    const pos = SCENARIOS.filter(x => x.kind === kind).map(x => merged(x.position) ? "next to" : "separate").sort();
+    assert.deepStrictEqual(pos, ["next to", "separate"], kind);
   }
-  const sep = SCENARIOS.filter(x => x.truth === "incorrect" && x.position !== "adjacent").map(x => x.position).sort();
+  const sep = SCENARIOS.filter(x => x.truth === "incorrect" && !merged(x.position)).map(x => x.position).sort();
   assert.deepStrictEqual(sep, ["bottom", "bottom", "top", "top"]);
 });
 
@@ -51,7 +52,10 @@ for (const s of all) {
     check(`${s.id} ${track}: ${s.truth} has the expected number of changed hunks`, () => {
       const ops = diffLines(s[track].before, s[track].after);
       assert.strictEqual(hunkCount(ops), s.hunks);
-      if (s.truth === "incorrect") assert.strictEqual(s.hunks, s.position === "adjacent" ? 1 : 2, "adjacent changes form 1 area, separate ones 2");
+      if (s.truth === "incorrect") {
+        const nextTo = s.position === "inline" || s.position === "adjacent";
+        assert.ok(nextTo ? s.hunks === 2 : s.hunks === 3, "a hidden change next to a requested one adds no area; a separate one adds one");
+      }
     });
   }
   check(`${s.id}: code has one rule per text line (plus the def line)`, () => {
@@ -76,12 +80,13 @@ for (const s of all) {
   });
 }
 
-check("length stays within 4 to 8 lines for measured scenarios", () => {
-  for (const s of SCENARIOS) {
+check("every scenario has 8 to 10 rules", () => {
+  for (const s of all) {
     for (const track of ["code", "text"]) {
       for (const v of ["before", "after"]) {
         const len = s[track][v].length;
-        assert.ok(len >= 3 && len <= 8, `${s.id} ${track} ${v} has ${len} lines`);
+        const rules = track === "code" ? len - 1 : len;
+        assert.ok(rules >= 8 && rules <= 10, `${s.id} ${track} ${v} has ${rules} rules`);
       }
     }
   }

@@ -53,16 +53,20 @@ node tests/materials.test.js
 node tests/session.test.js
 ```
 
-The checks confirm that each set holds 4 correct and 4 incorrect scenarios with one of each kind of unintended change, that counting the highlighted areas never reveals the answer (in each set, 2 correct and 2 incorrect scenarios have one highlighted area and 2 of each have two), that both layouts show exactly the same removed and added lines, and that every group sees all 16 scenarios once, 8 per layout.
+The checks confirm that each set holds 4 correct and 4 incorrect scenarios with one of each kind of unintended change, that counting highlighted areas never reveals the answer, that the code and text versions of every scenario have the same rules, that both layouts show exactly the same removed and added lines, and that every group sees all 16 scenarios once, 8 per layout.
 
-### How the materials are balanced
+### How the materials are built and balanced
+
+The materials are generated: edit `tools/build_scenarios.py`, run `python3 tools/build_scenarios.py` (it writes `app/scenarios.js`), then `node tools/export_materials.js` (it writes `materials/scenarios.md`) and the checks above.
+
+Every scenario is a price table of 9 rules (a museum, a pool, a taxi, …), rendered once as code and once as sentences from the same rule list. Every change request asks for 2 or 3 changes, so a participant always has to compare each highlighted change with the request.
 
 | | Correct (answer Yes) | Incorrect (answer No) |
 | --- | --- | --- |
-| 1 highlighted area | 2 per set: the request changes one rule | 2 per set: the unintended change is on the rule right next to the requested one |
-| 2 highlighted areas | 2 per set: the request changes two rules | 2 per set: the unintended change is elsewhere (top twice, bottom twice overall) |
+| 2 highlighted areas | 2 per set: the request changes 2 rules | 2 per set: the request changes 2 rules, and the unintended change hides inside a requested line or on the rule right next to it |
+| 3 highlighted areas | 2 per set: the request changes 3 rules | 2 per set: the request changes 2 rules, and the unintended change is on a separate rule (top twice, bottom twice overall) |
 
-Each kind of unintended change (changed value, changed condition, removed rule, added rule) appears once next to the requested change and once elsewhere. Without this balance, a participant could answer every task by counting coloured areas instead of reading.
+Each kind of unintended change (changed value, changed condition, removed rule, added rule) is hidden next to a requested change once and on a separate rule once.
 
 ## 2. Run the experiment
 
