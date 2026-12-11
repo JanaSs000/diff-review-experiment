@@ -32,6 +32,7 @@ experiment-02/
 ├── results/                   # tables written by the analysis scripts
 ├── tests/                     # material checks, counterbalancing checks, simulator, browser walkthrough
 └── tools/
+    ├── build_scenarios.py     # generates app/scenarios.js (the materials)
     ├── export_materials.js
     └── google-apps-script.gs  # collects results in a Google Sheet when hosted on GitHub Pages
 ```
