@@ -1,6 +1,6 @@
 {
   "_comment": "Cleaning rules. time_cap_s and the practice count were fixed from the 11 Dec pilot (results/pilot-summary.txt); do not change them after data collection starts.",
-  "time_cap_s": 45,
+  "time_cap_s": 55,
   "min_time_s": 1.0,
   "alpha": 0.05,
   "study_version": "3.0",
