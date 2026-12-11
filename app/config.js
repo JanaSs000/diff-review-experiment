@@ -1,7 +1,7 @@
 // Settings for the study. Values marked PILOT are fixed after the pilot and
 // must not change once real data collection starts.
 const CONFIG = {
-  STUDY_VERSION: "1.0",
+  STUDY_VERSION: "2.0", // 2.0 = 9-rule tasks (Dec 11); 1.0 data must not be analysed
 
   // PILOT: number of practice tasks in the real run (even, so both layouts are practised).
   // Chosen from the pilot learning curve; see analysis/pilot.py.
